@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استوديو 3D — صانع الفيديوهات</title>
+<style>
+:root{--bg:#0b1020;--panel:#131b30;--panel2:#19243d;--line:#293653;--txt:#edf3ff;--muted:#91a0bd;--accent:#7c5cff;--cyan:#32d6c5;--danger:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#25335c 0%,#0b1020 55%);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--txt);background:#202c48}button:hover{border-color:var(--accent);filter:brightness(1.12)}button.primary{background:linear-gradient(135deg,#7657ff,#4e78ed);border:0}button.good{background:#11665e;border:0}button.danger{background:#622c42;border:0}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#0d1425eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font-size:19px;font-weight:800;display:flex;gap:10px;align-items:center}.logo{background:linear-gradient(135deg,#805dff,#29d9c8);padding:8px 10px;border-radius:12px}
+.top-actions{display:flex;gap:8px;align-items:center}.status{font-size:12px;color:var(--cyan);margin-left:8px}
+main{max-width:1600px;margin:auto;padding:16px;display:grid;grid-template-columns:270px minmax(350px,1fr) 290px;gap:14px}
+.panel{background:linear-gradient(180deg,#151f35,#111a2d);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0;box-shadow:0 12px 35px #0002}
+h2{font-size:15px;margin:0 0 13px}h3{font-size:13px;color:#cbd6f0;margin:14px 0 8px}.muted{color:var(--muted);font-size:12px}.field{margin:10px 0}.field label{display:flex;justify-content:space-between;font-size:12px;color:#bdc9e2;margin-bottom:6px}.field input[type=range]{width:100%;accent-color:var(--accent)}input[type=text],input[type=number],select,textarea{width:100%;background:#0c1426;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px;outline:none}textarea{min-height:72px;resize:vertical}input[type=color]{width:100%;height:35px;border:0;background:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{font-size:12px;padding:7px 10px}.tabs button.active{background:#604bd0;border-color:#8a78ff}
+#stageWrap{position:relative;background:#080d18;border-radius:12px;overflow:hidden;min-height:420px;border:1px solid #334263}
+#stage{display:block;width:100%;height:100%;min-height:420px;outline:none}
+.stage-label{position:absolute;top:12px;right:12px;background:#0b1229c9;padding:6px 10px;border-radius:8px;font-size:11px;color:#d7e1ff;pointer-events:none}
+.stage-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}.stage-tools button{font-size:12px}.spacer{flex:1}
+.timeline{margin-top:14px}.track{display:flex;gap:8px;overflow:auto;padding:8px 2px}.clip{min-width:100px;background:#202c49;border:1px solid #3a4c70;border-radius:9px;padding:10px;font-size:12px;cursor:pointer}.clip.active{border:2px solid var(--cyan);background:#183c4a}.clip small{display:block;color:var(--muted);margin-top:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.small{font-size:11px;padding:7px}.section{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+#voiceList{font-size:11px;color:var(--muted);margin-top:5px}.pill{font-size:10px;background:#263451;padding:4px 7px;border-radius:99px;color:#c5d2ef}
+footer{text-align:center;color:#70809e;font-size:11px;padding:15px}
+@media(max-width:1050px){main{grid-template-columns:240px 1fr}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.right h2{grid-column:1/-1}}
+@media(max-width:700px){header{padding:0 10px}.brand{font-size:15px}.top-actions button{padding:7px;font-size:11px}main{display:flex;flex-direction:column;padding:9px}.left{order:2}.center{order:1}.right{order:3;display:block}#stageWrap,#stage{min-height:330px}.panel{padding:11px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><span class="logo">✦</span> استوديو 3D <span class="pill">MAX</span></div>
+ <div class="top-actions"><span class="status" id="saveStatus">● جاهز للعمل</span><button id="newProject">مشروع جديد</button><button class="primary" id="exportBtn">تصدير الفيديو</button></div>
+</header>
+<main>
+ <aside class="panel left">
+  <h2>🎭 الشخصية ثلاثية الأبعاد</h2>
+  <div class="field"><label>اسم الشخصية</label><input id="charName" type="text" value="البطل"/></div>
+  <div class="field"><label>لون البشرة</label><input id="skin" type="color" value="#d99a70"/></div>
+  <div class="field"><label>لون الملابس</label><input id="shirt" type="color" value="#5c65dc"/></div>
+  <div class="field"><label>لون الشعر</label><input id="hair" type="color" value="#29202a"/></div>
+  <div class="field"><label>لون العينين</label><input id="eyes" type="color" value="#34251c"/></div>
+  <div class="field"><label>حجم الرأس <span id="headVal">1.00</span></label><input id="headSize" type="range" min=".75" max="1.3" step=".01" value="1"/></div>
+  <div class="field"><label>طول الجسم <span id="bodyVal">1.00</span></label><input id="bodySize" type="range" min=".7" max="1.4" step=".01" value="1"/></div>
+  <div class="field"><label>تعبير الوجه</label><select id="face"><option value="smile">ابتسامة</option><option value="neutral">عادي</option><option value="sad">حزين</option><option value="surprise">مندهش</option></select></div>
+  <div class="field"><label>الحركة</label><select id="motion"><option value="idle">وقوف هادئ</option><option value="wave">تلويح باليد</option><option value="dance">رقص</option><option value="jump">قفز</option></select></div>
+  <div class="grid2"><button class="small" id="randomChar">🎲 شخصية عشوائية</button><button class="small" id="resetChar">↺ إعادة ضبط</button></div>
+  <div class="section"><h3>🖼️ الخلفية</h3>
+   <select id="environment"><option value="studio">استوديو متدرج</option><option value="sunset">غروب دافئ</option><option value="night">ليل ونجوم</option><option value="green">حديقة</option></select>
+   <div class="field"><label>لون الأرضية</label><input id="floorColor" type="color" value="#273754"/></div>
+  </div>
+ </aside>
+
+ <section class="panel center">
+  <h2>🎬 مساحة المشهد <span class="pill">معاينة مباشرة</span></h2>
+  <div id="stageWrap"><canvas id="stage"></canvas><div class="stage-label">المشهد 01 · معاينة ثلاثية الأبعاد</div></div>
+  <div class="stage-tools">
+   <button id="playBtn" class="good">▶️ تشغيل</button><button id="stopBtn">■ إيقاف</button><button id="rotateBtn">⟳ تدوير الكاميرا</button>
+   <span class="spacer"></span><button id="addScene">＋ مشهد</button><button id="deleteScene" class="danger">حذف المشهد</button>
+  </div>
+  <div class="timeline">
+   <h3>⏱️ الخط الزمني للمشاهد</h3>
+   <div class="track" id="sceneTrack"></div>
+   <div class="grid2">
+    <div class="field"><label>مدة المشهد (ثانية)</label><input id="duration" type="number" min="1" max="30" value="5"/></div>
+    <div class="field"><label>عنوان المشهد</label><input id="sceneTitle" type="text" value="بداية القصة"/></div>
+   </div>
+   <div class="field"><label>نص يظهر على الفيديو</label><input id="caption" type="text" placeholder="اكتب عنواناً أو جملة..."/></div>
+  </div>
+ </section>
+
+ <aside class="panel right">
+  <div>
+   <h2>🎙️ الصوت والحوار</h2>
+   <div class="field"><label>الحوار</label><textarea id="dialogue" placeholder="اكتب ما تريد أن تقوله الشخصية...">مرحبا بكم في عالمي ثلاثي الأبعاد!</textarea></div>
+   <div class="field"><label>الصوت المتاح</label><select id="voiceSelect"><option>جاري تحميل الأصوات...</option></select><div id="voiceList">الأصوات تعتمد على المتصفح والنظام.</div></div>
+   <div class="field"><label>سرعة الكلام <span id="rateVal">1.0</span></label><input id="rate" type="range" min=".6" max="1.5" step=".1" value="1"/></div>
+   <div class="field"><label>حدة الصوت <span id="pitchVal">1.0</span></label><input id="pitch" type="range" min=".5" max="1.8" step=".1" value="1"/></div>
+   <div class="grid2"><button id="speakBtn" class="primary">▶️ استمع للحوار</button><button id="stopVoice">إيقاف الصوت</button></div>
+   <div class="field"><label>ملف صوتي للشخصية أو الموسيقى</label><input id="audioFile" type="file" accept="audio/*"/><audio id="audioPlayer" controls style="width:100%;height:36px;margin-top:7px"></audio><div class="muted">ارفع تسجيلاً صوتياً؛ سيُدمج صوته في الفيديو وتتحرك الفم تلقائياً مع مستوى الصوت.</div></div>
+   <div class="grid2"><button id="playAudio" class="small">▶️ تشغيل الملف</button><button id="pauseAudio" class="small">Ⅱ إيقاف مؤقت</button></div>
+  </div>
+  <div class="section">
+   <h2>✨ الإخراج والتصدير</h2>
+   <div class="field"><label>جودة التسجيل</label><select id="quality"><option value="720">HD 720p</option><option value="1080" selected>Full HD 1080p</option></select></div>
+   <div class="field"><label>معدل الإطارات</label><select id="fps"><option>24</option><option selected>30</option><option>60</option></select></div>
+   <div class="field"><label>صيغة الإخراج</label><select id="format"><option value="webm">WebM (مدعوم بالمتصفح)</option></select></div>
+   <button id="recordBtn" class="good" style="width:100%">● تسجيل المشهد الحالي</button>
+   <p class="muted" id="exportInfo">ارفع ملفاً صوتياً لدمجه مع الفيديو ومزامنة حركة الفم. التصدير متعدد المشاهد بصيغة WebM.</p>
+  </div>
+  <div class="section">
+   <h2>🧰 أدوات المشروع</h2>
+   <div class="grid2"><button id="saveProject">حفظ المشروع</button><button id="loadProject">فتح مشروع</button><button id="addText">＋ نص للمشهد</button><button id="screenshot">📷 لقطة PNG</button></div>
+   <input id="projectFile" type="file" accept=".json" hidden/>
+  </div>
+ </aside>
+</main>
+<footer>استوديو 3D يعمل داخل المتصفح · يدعم ملفاً صوتياً خارجياً مع مزامنة فم تقريبية · احفظ مشروعك بصيغة JSON</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('stage');
+if(!window.THREE){$('stageWrap').innerHTML='<p style="padding:30px">تعذر تحميل محرك 3D. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.</p>';return;}
+let renderer,scene,camera,character={},clock=new THREE.Clock(),playing=true,rotating=false,recording=false,recorder,chunks=[],scenes=[{title:'بداية القصة',duration:5,caption:''}],sceneIndex=0,raf=0;
+const defaults={skin:'#d99a70',shirt:'#5c65dc',hair:'#29202a',eyes:'#34251c'};
+function mat(color,rough=.75){return new THREE.MeshStandardMaterial({color,roughness:rough});}
+function mesh(geo,material,x,y,z){let m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
+function build(){
+ scene=new THREE.Scene();scene.background=new THREE.Color('#a8b9d7');scene.fog=new THREE.Fog('#a8b9d7',9,24);
+ camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,2.15,8.5);camera.lookAt(0,1.45,0);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+ scene.add(new THREE.HemisphereLight(0xdce8ff,0x58415b,2.0));
+ let key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(-3,7,5);key.castShadow=true;scene.add(key);
+ let fill=new THREE.DirectionalLight(0x8b9cff,1.1);fill.position.set(4,3,-4);scene.add(fill);
+ const floor=mesh(new THREE.PlaneGeometry(200,200),mat($('floorColor').value));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;
+ // منصة دائرية
+ let pl=mesh(new THREE.CylinderGeometry(2.05,2.15,.18,64),mat('#344665'));pl.position.y=.08;
+ let ring=mesh(new THREE.TorusGeometry(1.98,.025,8,80),new THREE.MeshStandardMaterial({color:'#43d9cf',metalness:.5,roughness:.3}));ring.rotation.x=Math.PI/2;ring.position.y=.18;
+ createCharacter();applyEnvironment();resize();animate();
+}
+function createCharacter(){
+ Object.values(character).flat().forEach(o=>{if(o&&o.isObject3D)scene.remove(o)});
+ character={};
+ const skin=mat($('skin').value),shirt=mat($('shirt').value),hair=mat($('hair').value),pants=mat('#27314c'),eye=mat($('eyes').value),white=mat('#fff'),dark=mat('#38252b'),shoe=mat('#171b2b');
+ const group=new THREE.Group();scene.add(group);character.group=group;
+ const bodyScale=+$('bodySize').value,headScale=+$('headSize').value;
+ function add(geo,ma,x,y,z){let o=new THREE.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o;}
+ const torso=add(new THREE.CapsuleGeometry(.43*bodyScale,.72*bodyScale,8,16),shirt,0,1.35*bodyScale,0);character.torso=torso;
+ const neck=add(new THREE.CylinderGeometry(.14,.17,.23,20),skin,0,1.93*bodyScale,0);
+ const head=new THREE.Group();head.position.set(0,2.32*bodyScale,0);group.add(head);character.head=head;
+ let skull=new THREE.Mesh(new THREE.SphereGeometry(.57*headScale,32,24),skin);skull.scale.set(1,.98,.88);skull.castShadow=true;head.add(skull);
+ // الأذنان
+ for(let s of [-1,1]){let ear=new THREE.Mesh(new THREE.SphereGeometry(.14*headScale,16,12),skin);ear.position.set(s*.55*headScale,-.02,0);ear.scale.set(.65,1,.65);head.add(ear);}
+ // الشعر كغطاء علوي
+ let cap=new THREE.Mesh(new THREE.SphereGeometry(.59*headScale,32,18,0,Math.PI*2,0,Math.PI*.48),hair);cap.position.y=.18*headScale;cap.scale.set(1.02,1,.95);head.add(cap);
+ // العينان والحواجب
+ for(let s of [-1,1]){
+  let e=new THREE.Mesh(new THREE.SphereGeometry(.085*headScale,18,14),white);e.position.set(s*.2*headScale,.04*headScale,.48*headScale);head.add(e);
+  let p=new THREE.Mesh(new THREE.SphereGeometry(.043*headScale,14,10),eye);p.position.set(s*.2*headScale,.035*headScale,.55*headScale);head.add(p);
+  let brow=new THREE.Mesh(new THREE.BoxGeometry(.17*headScale,.035*headScale,.045),dark);brow.position.set(s*.2*headScale,.18*headScale,.49*headScale);head.add(brow);
+ }
+ let nose=new THREE.Mesh(new THREE.SphereGeometry(.075*headScale,16,12),skin);nose.position.set(0,-.09*headScale,.52*headScale);nose.scale.set(.7,.8,.7);head.add(nose);
+ let mouth=new THREE.Mesh(new THREE.SphereGeometry(.105*headScale,18,14),dark);mouth.position.set(0,-.23*headScale,.485*headScale);mouth.scale.set(1,.12,.22);head.add(mouth);character.mouth=mouth;character.headScale=headScale;
+ // الذراعان والساقان مع مفاصل متحركة
+ character.arms=[];character.legs=[];
+ for(let s of [-1,1]){
+  let armPivot=new THREE.Group();armPivot.position.set(s*.48*bodyScale,1.66*bodyScale,0);group.add(armPivot);
+  let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13*bodyScale,.48*bodyScale,6,12),shirt);arm.position.y=-.3*bodyScale;arm.rotation.z=s*-.12;arm.castShadow=true;armPivot.add(arm);
+  let hand=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),skin);hand.position.y=-.62*bodyScale;armPivot.add(hand);character.arms.push({pivot:armPivot,side:s});
+  let legPivot=new THREE.Group();legPivot.position.set(s*.22*bodyScale,.82*bodyScale,0);group.add(legPivot);
+  let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17*bodyScale,.53*bodyScale,6,12),pants);leg.position.y=-.32*bodyScale;leg.castShadow=true;legPivot.add(leg);
+  let boot=new THREE.Mesh(new THREE.BoxGeometry(.27,.15,.43),shoe);boot.position.set(0,-.64*bodyScale,.1);legPivot.add(boot);character.legs.push(legPivot);
+ }
+ // ياقة بسيطة
+ let collar=add(new THREE.TorusGeometry(.25,.055,8,32),mat('#e4eaff'));collar.position.set(0,1.82*bodyScale,.01);collar.rotation.x=Math.PI/2;
+ applyFace();
+}
+let audioContext=null,audioSource=null,audioAnalyser=null,audioData=null,audioDestination=null,audioObjectUrl=null;
+let mouthLevel=0;
+function applyFace(){if(!character.mouth)return;let f=$('face').value;character.mouth.scale.y=f==='smile'?.16:f==='sad'?.11:f==='surprise'?.65:.10;character.mouth.scale.x=f==='surprise'?.75:1;}
+function setupAudioGraph(){
+ const player=$('audioPlayer');
+ if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();audioAnalyser=audioContext.createAnalyser();audioAnalyser.fftSize=256;audioData=new Uint8Array(audioAnalyser.frequencyBinCount);audioDestination=audioContext.createMediaStreamDestination();}
+ if(!audioSource){audioSource=audioContext.createMediaElementSource(player);audioSource.connect(audioAnalyser);audioAnalyser.connect(audioContext.destination);audioAnalyser.connect(audioDestination);}
+ return audioContext;
+}
+function updateMouthFromAudio(){
+ if(audioAnalyser&&$('audioPlayer')&&!$('audioPlayer').paused){audioAnalyser.getByteFrequencyData(audioData);let sum=0;for(let i=0;i<audioData.length;i++)sum+=audioData[i];mouthLevel=Math.min(1,(sum/audioData.length)/95);}
+ else mouthLevel*=.78;
+ if(character.mouth){let base=$('face').value==='smile'?.16:$('face').value==='surprise'?.65:.10;character.mouth.scale.y=Math.max(.07,base+mouthLevel*.95);}
+}
+function applyEnvironment(){
+ let env=$('environment').value, colors={studio:['#a8b9d7','#263754'],sunset:['#f3a477','#49324e'],night:['#111a3c','#101b35'],green:['#a9d7b4','#34533f']}[env];
+ scene.background=new THREE.Color(colors[0]);scene.fog.color.set(colors[0]);scene.children.forEach(o=>{if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.material.color)o.material.color.set($('floorColor').value);});
+}
+function resize(){let w=canvas.clientWidth||640,h=canvas.clientHeight||420;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function animate(){raf=requestAnimationFrame(animate);let t=clock.getElapsedTime();if(character.group){let mode=$('motion').value,amp=playing?1:0;
+ character.group.position.y=mode==='jump'?Math.abs(Math.sin(t*2.5)).48*amp:mode==='dance'?Math.abs(Math.sin(t*3)).07*amp:Math.sin(t*2)*.025*amp;
+ character.group.rotation.y=rotating?Math.sin(t*.5).35:Math.sin(t.7)*.06;updateMouthFromAudio();
+ character.arms?.forEach(a=>{a.pivot.rotation.z=mode==='wave'&&a.side===1?Math.sin(t*7).65-.9:mode==='dance'?Math.sin(t*4+a.side).55:Math.sin(t*1.5+a.side)*.04;});
+ character.legs?.forEach((l,i)=>{l.rotation.x=mode==='dance'?Math.sin(t*4+i*Math.PI).4:mode==='jump'?Math.sin(t*2.5).25:0;});
+ }
+ renderer.render(scene,camera);}
+window.addEventListener('resize',resize);
+function rebuild(){let old=character.group;if(old)scene.remove(old);createCharacter();}
+['skin','shirt','hair','eyes','headSize','bodySize'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='headSize')$('headVal').textContent=(+$('headSize').value).toFixed(2);if(id==='bodySize')$('bodyVal').textContent=(+$('bodySize').value).toFixed(2);rebuild();}));
+$('face').addEventListener('change',applyFace);$('environment').addEventListener('change',applyEnvironment);$('floorColor').addEventListener('input',()=>{scene.children.forEach(o=>{if(o.geometry?.type==='PlaneGeometry')o.material.color.set($('floorColor').value);});});
+$('rate').oninput=()=>$('rateVal').textContent=(+$('rate').value).toFixed(1);$('pitch').oninput=()=>$('pitchVal').textContent=(+$('pitch').value).toFixed(1);
+$('playBtn').onclick=()=>{playing=true;clock.start();};$('stopBtn').onclick=()=>{playing=false;};$('rotateBtn').onclick=()=>rotating=!rotating;
+$('randomChar').onclick=()=>{let colors=['#d99a70','#f0c49b','#8b573e','#efb8a1','#b87955'];let shirts=['#5c65dc','#d94f70','#2a9d8f','#e0a832','#7048a8'];$('skin').value=colors[Math.floor(Math.random()*colors.length)];$('shirt').value=shirts[Math.floor(Math.random()*shirts.length)];$('hair').value=['#29202a','#5a3021','#d5a43a','#202b38'][Math.floor(Math.random()*4)];rebuild();};
+$('resetChar').onclick=()=>{Object.entries(defaults).forEach(([k,v])=>$(k).value=v);$('headSize').value=1;$('bodySize').value=1;$('face').value='smile';$('motion').value='idle';$('headVal').textContent='1.00';$('bodyVal').textContent='1.00';rebuild();};
+function renderScenes(){let track=$('sceneTrack');track.innerHTML='';scenes.forEach((s,i)=>{let b=document.createElement('button');b.className='clip'+(i===sceneIndex?' active':'');b.innerHTML=${i+1}. ${escapeHtml(s.title)}<small>${s.duration} ثوانٍ</small>;b.onclick=()=>selectScene(i);track.appendChild(b);});}
+function selectScene(i){sceneIndex=i;let s=scenes[i];$('duration').value=s.duration;$('sceneTitle').value=s.title;$('caption').value=s.caption||'';renderScenes();}
+function syncScene(){scenes[sceneIndex]={title:$('sceneTitle').value||'مشهد',duration:Math.max(1,Math.min(30,+$('duration').value||5)),caption:$('caption').value};renderScenes();}
+$('sceneTitle').oninput=syncScene;$('duration').onchange=syncScene;$('caption').oninput=syncScene;
+$('addScene').onclick=()=>{syncScene();scenes.push({title:'مشهد جديد',duration:5,caption:''});selectScene(scenes.length-1);};
+$('deleteScene').onclick=()=>{if(scenes.length===1){alert('يجب أن يبقى مشهد واحد على الأقل');return;}scenes.splice(sceneIndex,1);selectScene(Math.max(0,sceneIndex-1));};
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+renderScenes();
+let voices=[];
+function loadVoices(){if(!('speechSynthesis'in window))return;voices=speechSynthesis.getVoices();let sel=$('voiceSelect');sel.innerHTML='';voices.forEach((v,i)=>{let o=document.createElement('option');o.value=i;o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o);});if(!voices.length)sel.innerHTML='<option value="">لا توجد أصوات متاحة</option>';let ar=voices.findIndex(v=>v.lang.toLowerCase().startsWith('ar'));if(ar>=0)sel.value=ar;$('voiceList').textContent=voices.length+' صوت متاح على جهازك';}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+$('speakBtn').onclick=()=>{if(!('speechSynthesis'in window)){alert('ميزة الصوت غير مدعومة في هذا المتصفح');return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance($('dialogue').value);let v=voices[+$('voiceSelect').value];if(v)u.voice=v;u.rate=+$('rate').value;u.pitch=+$('pitch').value;speechSynthesis.speak(u);};
+$('stopVoice').onclick=()=>speechSynthesis?.cancel();
+$('audioFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(audioObjectUrl)URL.revokeObjectURL(audioObjectUrl);audioObjectUrl=URL.createObjectURL(f);$('audioPlayer').src=audioObjectUrl;try{setupAudioGraph();}catch(err){$('exportInfo').textContent='تعذر تهيئة الصوت في هذا المتصفح.';}};
+$('playAudio').onclick=async()=>{try{setupAudioGraph();await audioContext.resume();await $('audioPlayer').play();}catch(e){alert('اختار ملفاً صوتياً أولاً.');}};
+$('pauseAudio').onclick=()=>$('audioPlayer').pause();
+$('audioPlayer').onplay=async()=>{try{if(audioContext)await audioContext.resume();}catch(e){}};
+
+$('addText').onclick=()=>{$('caption').focus();$('caption').value=$('caption').value||'عنوان جديد';syncScene();};
+$('screenshot').onclick=()=>{renderer.render(scene,camera);let a=document.createElement('a');a.download='3d-scene.png';a.href=canvas.toDataURL('image/png');a.click();};
+function projectData(){syncScene();return {app:'Studio3D',version:1,character:{skin:$('skin').value,shirt:$('shirt').value,hair:$('hair').value,eyes:$('eyes').value,headSize:$('headSize').value,bodySize:$('bodySize').value,face:$('face').value,motion:$('motion').value,name:$('charName').value},environment:$('environment').value,floorColor:$('floorColor').value,dialogue:$('dialogue').value,rate:$('rate').value,pitch:$('pitch').value,scenes};}
+$('saveProject').onclick=()=>{let blob=new Blob([JSON.stringify(projectData(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-3d-project.json';a.click();URL.revokeObjectURL(a.href);};
+$('loadProject').onclick=()=>$('projectFile').click();
+$('projectFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result),c=d.character||{};Object.entries(c).forEach(([k,v])=>{let el=$({skin:'skin',shirt:'shirt',hair:'hair',eyes:'eyes',headSize:'headSize',bodySize:'bodySize',face:'face',motion:'motion',name:'charName'}[k]);if(el)el.value=v;});['environment','floorColor','dialogue','rate','pitch'].forEach(k=>{if(d[k]!==undefined)$(k).value=d[k];});scenes=Array.isArray(d.scenes)&&d.scenes.length?d.scenes:[{title:'مشهد',duration:5,caption:''}];selectScene(0);rebuild();applyEnvironment();}catch(err){alert('ملف المشروع غير صالح');}};r.readAsText(f);};
+$('newProject').onclick=()=>{if(!confirm('بدء مشروع جديد؟ سيتم استبدال المشاهد الحالية.'))return;scenes=[{title:'بداية القصة',duration:5,caption:''}];selectScene(0);$('dialogue').value='';};
+async function startRecording(){
+ if(!canvas.captureStream||!window.MediaRecorder){alert('تسجيل الفيديو غير مدعوم في هذا المتصفح. جرّب Chrome أو Edge.');return;}
+ let fps=+$('fps').value,stream=canvas.captureStream(fps);
+ try{if($('audioPlayer').src){setupAudioGraph();let audioTracks=audioDestination.stream.getAudioTracks();audioTracks.forEach(t=>stream.addTrack(t));}}catch(e){}
+ let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+ chunks=[];try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});}catch(e){recorder=new MediaRecorder(stream);}
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ recorder.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='studio3d-video.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);$('recordBtn').textContent='● تسجيل المشهد الحالي';$('recordBtn').classList.add('good');$('exportInfo').textContent='تم إنشاء الفيديو. إذا لم يبدأ التنزيل تلقائياً، تحقق من إعدادات التنزيل في المتصفح.';recording=false;};
+ recorder.start();recording=true;$('recordBtn').textContent='■ إيقاف التسجيل';$('recordBtn').classList.remove('good');$('exportInfo').textContent='التسجيل جارٍ... اضغط إيقاف لحفظ الفيديو.';
+}
+$('recordBtn').onclick=()=>{if(recording)recorder.stop();else startRecording();};
+$('exportBtn').onclick=async()=>{
+ if(recording){recorder.stop();return;}
+ if(!canvas.captureStream||!window.MediaRecorder){alert('التصدير غير مدعوم في هذا المتصفح.');return;}
+ syncScene();let original=sceneIndex;let fps=+$('fps').value;let stream=canvas.captureStream(fps);
+ try{if($('audioPlayer').src){setupAudioGraph();await audioContext.resume();audioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));$('audioPlayer').currentTime=0;await $('audioPlayer').play();}}catch(e){}
+ let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';chunks=[];
+ try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000});}catch(e){recorder=new MediaRecorder(stream);}
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ recorder.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='studio3d-export.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),2500);selectScene(original);playing=true;$('exportBtn').textContent='تصدير الفيديو';$('saveStatus').textContent='● تم التصدير';};
+ recorder.start();$('exportBtn').textContent='جاري التصدير...';$('saveStatus').textContent='● تسجيل المشاهد';
+ let total=scenes.reduce((n,s)=>n+s.duration,0),elapsed=0;
+ try{if($('audioPlayer').src){setupAudioGraph();await audioContext.resume();$('audioPlayer').currentTime=0;await $('audioPlayer').play();}}catch(e){}
+ for(let i=0;i<scenes.length;i++){selectScene(i);let d=scenes[i].duration;let start=performance.now();while(performance.now()-start<d*1000){await new Promise(r=>setTimeout(r,80));}}
+ recorder.stop();
+};
+build();
+})();
+</script>
+</body>
+</html>
